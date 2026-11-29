@@ -12,6 +12,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes
 import ru.coursework.mis.appointments.AppointmentService
 import ru.coursework.mis.common.BusinessException
 import ru.coursework.mis.common.Role
+import ru.coursework.mis.records.VisitRecordService
 import ru.coursework.mis.security.MisPrincipal
 import java.time.LocalDate
 
@@ -35,7 +36,7 @@ class PatientEditForm {
 }
 
 @Controller
-class PatientController(private val registry: RegistryService, private val appointments: AppointmentService) {
+class PatientController(private val registry: RegistryService, private val appointments: AppointmentService, private val records: VisitRecordService) {
     @GetMapping("/patients")
     fun patients(@AuthenticationPrincipal user: MisPrincipal, @RequestParam(defaultValue = "") q: String, model: Model): String {
         model.addAttribute("patientForm", PatientForm())
@@ -82,6 +83,7 @@ class PatientController(private val registry: RegistryService, private val appoi
     private fun cardPage(user: MisPrincipal, id: Long, model: Model): String {
         model.addAttribute("patient", appointments.patientCard(user.actor(), id))
         model.addAttribute("appointments", appointments.patientAppointments(user.actor(), id))
+        if (user.role == Role.DOCTOR) model.addAttribute("records", records.history(user.actor(), id))
         model.addAttribute("page", if (user.role == Role.ADMIN) "patients" else "doctor")
         return "patient-card"
     }

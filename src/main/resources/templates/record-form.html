@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Результат приёма')}"></head>
+<body><div class="app-shell"><aside th:replace="~{fragments :: sidebar}"></aside><main class="workspace"><header th:replace="~{fragments :: topbar('Результат приёма')}"></header><div class="content narrow">
+    <a class="back-link" th:href="@{/doctor/appointments}">К приёмам</a>
+    <div class="page-heading"><div><span class="eyebrow">Завершение посещения</span><h1>Результат приёма</h1><p th:text="${appointment.patientName}"></p></div></div>
+    <section class="visit-context"><div><span class="small-label">Дата и время</span><strong th:text="${appointment.date + ', ' + appointment.time}"></strong></div><div><span class="small-label">Специалист</span><strong th:text="${appointment.doctorName}"></strong></div></section>
+    <form th:action="@{/appointments/{id}/record(id=${appointment.id})}" th:object="${recordForm}" method="post" class="panel record-form">
+        <div class="notice error" th:if="${#fields.hasGlobalErrors()}" role="alert"><p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p></div>
+        <div class="field"><label for="complaints">Жалобы</label><p class="field-hint">Причина обращения и основные симптомы со слов пациента.</p><textarea th:field="*{complaints}" rows="4" required minlength="2" maxlength="4000"></textarea><small class="field-error" th:errors="*{complaints}"></small></div>
+        <div class="field"><label for="conclusion">Заключение</label><p class="field-hint">Результаты осмотра и заключение врача.</p><textarea th:field="*{conclusion}" rows="4" required minlength="2" maxlength="4000"></textarea><small class="field-error" th:errors="*{conclusion}"></small></div>
+        <div class="field"><label for="recommendations">Рекомендации</label><p class="field-hint">Дальнейшие действия и план наблюдения.</p><textarea th:field="*{recommendations}" rows="4" required minlength="2" maxlength="4000"></textarea><small class="field-error" th:errors="*{recommendations}"></small></div>
+        <div class="form-actions"><p class="muted small">После сохранения приём будет завершён.<br>Изменение результата не предусмотрено.</p><button class="button primary">Сохранить и завершить</button></div>
+    </form>
+</div></main></div></body></html>

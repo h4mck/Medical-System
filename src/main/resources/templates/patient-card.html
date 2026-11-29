@@ -15,4 +15,8 @@
             <td><strong th:text="${a.date}"></strong><span class="cell-note" th:text="${a.time}"></span></td><td><strong th:text="${a.doctorName}"></strong><span class="cell-note" th:text="${a.specialty}"></span></td><td><span th:replace="~{fragments :: status(${a.status})}"></span></td><td><form sec:authorize="hasRole('ADMIN')" th:if="${a.cancellable}" th:action="@{/appointments/{id}/cancel(id=${a.id})}" method="post"><button class="button quiet danger">Отменить</button></form></td>
         </tr></tbody></table></div><div class="empty-state" th:if="${#lists.isEmpty(appointments)}"><h3>Посещений пока нет</h3><p>После записи они появятся в карточке.</p></div>
     </section>
+    <section sec:authorize="hasRole('DOCTOR')" class="history-section"><div class="section-heading"><h2>История приёмов</h2><span class="small-label">Медицинские записи</span></div>
+        <article class="panel medical-record" th:each="r : ${records}"><header><div><span class="eyebrow" th:text="${r.date}"></span><h3 th:text="${r.doctorName}"></h3><p class="muted" th:text="${r.specialty}"></p></div><span class="status COMPLETED">Завершён</span></header><div class="record-sections"><div><h4>Жалобы</h4><p th:text="${r.complaints}"></p></div><div><h4>Заключение</h4><p th:text="${r.conclusion}"></p></div><div><h4>Рекомендации</h4><p th:text="${r.recommendations}"></p></div></div></article>
+        <div class="panel empty-state" th:if="${#lists.isEmpty(records)}"><h3>Результатов приёмов пока нет</h3><p>Они появятся после завершения первого посещения.</p></div>
+    </section>
 </div></main></div></body></html>

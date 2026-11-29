@@ -11,7 +11,7 @@
     <section class="panel"><div class="panel-toolbar"><h2 th:text="${#temporals.format(selectedDate,'dd.MM.yyyy')}"></h2><span class="small-label">30 минут на приём</span></div>
         <div class="table-wrap" th:if="${!#lists.isEmpty(appointments)}"><table><thead><tr><th>Время</th><th>Пациент</th><th>Состояние</th><th>Действия</th></tr></thead><tbody><tr th:each="a : ${appointments}">
             <td class="time-cell" th:text="${a.time}"></td><td><a class="person-link" th:href="@{/patients/{id}(id=${a.patientId})}" th:text="${a.patientName}" th:if="${a.status.name() != 'CANCELLED'}"></a><span th:if="${a.status.name() == 'CANCELLED'}" th:text="${a.patientName}"></span></td>
-            <td><span th:replace="~{fragments :: status(${a.status})}"></span></td><td><span class="muted small" th:if="${a.completable}">Приём начался</span><span th:if="${a.cancellable}" class="muted small">Ожидает начала</span></td>
+            <td><span th:replace="~{fragments :: status(${a.status})}"></span></td><td><a class="button secondary small-button" th:if="${a.completable}" th:href="@{/appointments/{id}/record/new(id=${a.id})}">Оформить результат</a><span th:if="${a.cancellable}" class="muted small">Ожидает начала</span></td>
         </tr></tbody></table></div>
         <div class="empty-state" th:if="${#lists.isEmpty(appointments)}"><h3>На этот день приёмов нет</h3><p>Записи пациентов появятся здесь после бронирования.</p></div>
     </section>

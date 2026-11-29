@@ -1,0 +1,11 @@
+.git
+.local-history
+.gradle
+.idea
+build
+tmp
+docs
+screenshots
+*.pdf
+*.docx
+.env

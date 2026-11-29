@@ -1,0 +1,45 @@
+name: mis-staged
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: mis
+      POSTGRES_USER: mis
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-mis_local_password}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mis -d mis"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/mis
+      SPRING_DATASOURCE_USERNAME: mis
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-mis_local_password}
+      JAVA_TOOL_OPTIONS: -Duser.timezone=Europe/Moscow
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8080/actuator/health | grep -q UP"]
+      interval: 5s
+      timeout: 5s
+      start_period: 40s
+      retries: 20
+    restart: unless-stopped
+  tools:
+    image: gradle:8.14.3-jdk21
+    profiles: ["tools"]
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - gradle-cache:/home/gradle/.gradle
+volumes:
+  postgres-data:
+  gradle-cache:

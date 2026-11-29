@@ -12,7 +12,7 @@
 - Врач — просмотр своих приёмов, истории пациента и оформление результата.
 - Пациент — самостоятельная запись на приём и управление своими записями.
 
-## Планируемые технологии
+## Технологии
 
 Kotlin/JVM, Spring Boot, Spring MVC с сервисным слоем, Thymeleaf, Spring Security, Spring Data JPA, PostgreSQL, Flyway, Gradle Kotlin DSL и Docker Compose.
 
@@ -38,4 +38,34 @@ report/
   tools/                                   Средства подготовки отчёта
 ```
 
-На текущем этапе подготовлены описание проекта и каркас каталогов. Файлы `.gitkeep` сохраняют пустые каталоги в Git; при добавлении содержимого их можно удалить.
+Подготовлен каркас Spring Boot с конфигурацией сборки и контейнерного запуска. Готовность сервера проверяется через Actuator. Файлы `.gitkeep` сохраняют каталоги следующих этапов в Git.
+
+## Сборка
+
+Требуется Docker Desktop с Linux-контейнерами. Локальная установка Java и Gradle при этом не нужна.
+
+```powershell
+docker compose -p mis-staged --profile tools run --rm tools sh ./gradlew clean build --no-daemon
+```
+
+Wrapper закрепляет Gradle 8.14.3; проект использует Kotlin 2.2.21, Spring Boot 3.5.16 и JDK 21. При наличии JDK 21 можно выполнить `./gradlew clean build` непосредственно на машине.
+
+## Запуск
+
+Команды выполняются из корня этого репозитория. Для параллельного запуска с исходным проектом используется отдельное имя Compose и порт 8081:
+
+```powershell
+$env:APP_PORT = '8081'
+docker compose -p mis-staged up --build -d --wait
+docker compose -p mis-staged ps
+```
+
+Проверка готовности: http://localhost:8081/actuator/health — ожидается `{"status":"UP"}`.
+
+Приложение и PostgreSQL запускаются отдельными контейнерами. БД использует именованный том проекта `mis-staged`. Dockerfile разделяет сборочную стадию с JDK 21 и запуск с JRE 21 от непривилегированного пользователя.
+
+Остановка только этого окружения с сохранением данных:
+
+```powershell
+docker compose -p mis-staged down
+```

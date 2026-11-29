@@ -62,12 +62,10 @@ class WebSupport(private val registry: RegistryService, private val clock: Clock
 @Controller
 class PageController : ErrorController {
     @GetMapping("/")
-    fun home(authentication: Authentication, model: Model): String = when ((authentication.principal as MisPrincipal).role) {
+    fun home(authentication: Authentication): String = when ((authentication.principal as MisPrincipal).role) {
         Role.ADMIN -> "redirect:/patients"
-        Role.DOCTOR, Role.PATIENT -> {
-            model.addAttribute("page", "home")
-            "role-home"
-        }
+        Role.DOCTOR -> "redirect:/doctor/appointments"
+        Role.PATIENT -> "redirect:/my/appointments"
     }
     @GetMapping("/login")
     fun login(authentication: Authentication?): String =

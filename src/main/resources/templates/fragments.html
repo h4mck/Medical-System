@@ -15,7 +15,9 @@
         <p class="nav-caption">Рабочее пространство</p>
         <nav aria-label="Главная навигация">
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/patients}" th:classappend="${page == 'patients'} ? 'active'"><span class="nav-symbol" aria-hidden="true">01</span>Пациенты</a>
-            <a sec:authorize="hasAnyRole('DOCTOR','PATIENT')" th:href="@{/}" th:classappend="${page == 'home'} ? 'active'"><span class="nav-symbol" aria-hidden="true">01</span>Кабинет</a>
+            <a sec:authorize="hasAnyRole('ADMIN','PATIENT')" th:href="@{/schedule}" th:classappend="${page == 'schedule'} ? 'active'"><span class="nav-symbol" aria-hidden="true">02</span>Запись на приём</a>
+            <a sec:authorize="hasRole('PATIENT')" th:href="@{/my/appointments}" th:classappend="${page == 'my'} ? 'active'"><span class="nav-symbol" aria-hidden="true">01</span>Мои записи</a>
+            <a sec:authorize="hasRole('DOCTOR')" th:href="@{/doctor/appointments}" th:classappend="${page == 'doctor'} ? 'active'"><span class="nav-symbol" aria-hidden="true">01</span>Приёмы</a>
         </nav>
         <div class="sidebar-note"><span class="small-label">Время клиники</span><strong>Москва, UTC+3</strong><p>Все записи отображаются по московскому времени.</p></div>
     </div>

@@ -2,12 +2,17 @@
 <html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments :: head('Карточка пациента')}"></head>
 <body><div class="app-shell"><aside th:replace="~{fragments :: sidebar}"></aside><main class="workspace"><header th:replace="~{fragments :: topbar('Карточка пациента')}"></header><div class="content">
-    <a class="back-link" sec:authorize="hasRole('ADMIN')" th:href="@{/patients}">К списку пациентов</a>
-    <div class="page-heading"><div><span class="eyebrow" th:text="${patient.number}"></span><h1 class="patient-name" th:text="${patient.fullName}"></h1><p>Карточка пациента</p></div></div>
+    <a class="back-link" sec:authorize="hasRole('ADMIN')" th:href="@{/patients}">К списку пациентов</a><a class="back-link" sec:authorize="hasRole('DOCTOR')" th:href="@{/doctor/appointments}">К приёмам</a>
+    <div class="page-heading"><div><span class="eyebrow" th:text="${patient.number}"></span><h1 class="patient-name" th:text="${patient.fullName}"></h1><p>Карточка пациента</p></div><a class="button primary" sec:authorize="hasRole('ADMIN')" th:href="@{/schedule}">Записать на приём</a></div>
     <div th:replace="~{fragments :: alerts}"></div>
     <section class="panel patient-details"><div><span class="small-label">Дата рождения</span><strong th:text="${#temporals.format(patient.birthDate,'dd.MM.yyyy')}"></strong></div><div><span class="small-label">Телефон</span><strong th:text="${patient.phone}"></strong></div><div><span class="small-label">Номер карты</span><strong class="mono" th:text="${patient.number}"></strong></div></section>
     <details sec:authorize="hasRole('ADMIN')" class="panel create-panel" th:object="${editForm}" th:open="${#fields.hasErrors('*')}"><summary>Изменить данные<span>Личные и контактные сведения</span></summary><form th:action="@{/patients/{id}(id=${patient.id})}" method="post" class="panel-body">
         <div class="notice error" th:if="${#fields.hasGlobalErrors()}" role="alert"><p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p></div>
         <div class="form-grid three"><div class="field"><label for="fullName">ФИО</label><input th:field="*{fullName}" required maxlength="160"><small class="field-error" th:errors="*{fullName}"></small></div><div class="field"><label for="birthDate">Дата рождения</label><input th:field="*{birthDate}" type="date" min="1900-01-01" th:max="${today}" required><small class="field-error" th:errors="*{birthDate}"></small></div><div class="field"><label for="phone">Телефон</label><input th:field="*{phone}" type="tel" maxlength="32" required><small class="field-error" th:errors="*{phone}"></small></div></div><div class="form-actions"><span></span><button class="button primary">Сохранить изменения</button></div>
     </form></details>
+    <section class="panel"><div class="panel-toolbar"><h2>Записи на приём</h2><span class="small-label" th:text="'Записей: ' + ${#lists.size(appointments)}"></span></div>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(appointments)}"><table><thead><tr><th>Дата и время</th><th>Специалист</th><th>Состояние</th><th><span class="sr-only">Действия</span></th></tr></thead><tbody><tr th:each="a : ${appointments}">
+            <td><strong th:text="${a.date}"></strong><span class="cell-note" th:text="${a.time}"></span></td><td><strong th:text="${a.doctorName}"></strong><span class="cell-note" th:text="${a.specialty}"></span></td><td><span th:replace="~{fragments :: status(${a.status})}"></span></td><td><form sec:authorize="hasRole('ADMIN')" th:if="${a.cancellable}" th:action="@{/appointments/{id}/cancel(id=${a.id})}" method="post"><button class="button quiet danger">Отменить</button></form></td>
+        </tr></tbody></table></div><div class="empty-state" th:if="${#lists.isEmpty(appointments)}"><h3>Посещений пока нет</h3><p>После записи они появятся в карточке.</p></div>
+    </section>
 </div></main></div></body></html>

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Мои записи')}"></head>
+<body><div class="app-shell"><aside th:replace="~{fragments :: sidebar}"></aside><main class="workspace"><header th:replace="~{fragments :: topbar('Мои записи')}"></header><div class="content">
+    <div class="page-heading"><div><span class="eyebrow">Личный кабинет</span><h1>Мои записи</h1><p>Предстоящие посещения и история записей на приём.</p></div><a class="button primary" th:href="@{/schedule}">Записаться на приём</a></div>
+    <div th:replace="~{fragments :: alerts}"></div>
+    <div class="summary-strip"><div><strong th:text="${upcomingCount}"></strong><span>Предстоит посетить</span></div><div><strong th:text="${completedCount}"></strong><span>Завершённых приёмов</span></div><p>Каждое посещение — 30 минут.<br>Время указано по Москве.</p></div>
+    <section class="panel"><div class="panel-toolbar"><h2>Ваши посещения</h2><span class="small-label" th:text="'Записей: ' + ${#lists.size(appointments)}"></span></div>
+        <div class="appointment-list" th:if="${!#lists.isEmpty(appointments)}"><article class="appointment-row" th:each="a : ${appointments}">
+            <div class="appointment-time"><strong th:text="${a.time}"></strong><span th:text="${a.date}"></span></div>
+            <div class="appointment-person"><h3 th:text="${a.doctorName}"></h3><p th:text="${a.specialty}"></p></div>
+            <span th:replace="~{fragments :: status(${a.status})}"></span>
+            <form th:if="${a.cancellable}" th:action="@{/appointments/{id}/cancel(id=${a.id})}" method="post"><button class="button quiet danger">Отменить запись</button></form>
+        </article></div>
+        <div class="empty-state" th:if="${#lists.isEmpty(appointments)}"><h3>Пока нет записей</h3><p>Выберите специалиста и удобное время в расписании.</p><a class="button primary" th:href="@{/schedule}">Выбрать время</a></div>
+    </section>
+</div></main></div></body></html>

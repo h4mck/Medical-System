@@ -9,9 +9,9 @@ import org.springframework.ui.Model
 import org.springframework.validation.BindingResult
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
+import ru.coursework.mis.appointments.AppointmentService
 import ru.coursework.mis.common.BusinessException
 import ru.coursework.mis.common.Role
-import ru.coursework.mis.common.requireRole
 import ru.coursework.mis.security.MisPrincipal
 import java.time.LocalDate
 
@@ -35,7 +35,7 @@ class PatientEditForm {
 }
 
 @Controller
-class PatientController(private val registry: RegistryService) {
+class PatientController(private val registry: RegistryService, private val appointments: AppointmentService) {
     @GetMapping("/patients")
     fun patients(@AuthenticationPrincipal user: MisPrincipal, @RequestParam(defaultValue = "") q: String, model: Model): String {
         model.addAttribute("patientForm", PatientForm())
@@ -56,8 +56,7 @@ class PatientController(private val registry: RegistryService) {
     }
     @GetMapping("/patients/{id}")
     fun card(@AuthenticationPrincipal user: MisPrincipal, @PathVariable id: Long, model: Model): String {
-        requireRole(user.actor(), Role.ADMIN)
-        val patient = registry.patient(id)
+        val patient = appointments.patientCard(user.actor(), id)
         model.addAttribute("editForm", PatientEditForm().apply { fullName = patient.fullName; birthDate = patient.birthDate; phone = patient.phone })
         return cardPage(user, id, model)
     }
@@ -81,9 +80,9 @@ class PatientController(private val registry: RegistryService) {
         return "patients"
     }
     private fun cardPage(user: MisPrincipal, id: Long, model: Model): String {
-        requireRole(user.actor(), Role.ADMIN)
-        model.addAttribute("patient", registry.patient(id))
-        model.addAttribute("page", "patients")
+        model.addAttribute("patient", appointments.patientCard(user.actor(), id))
+        model.addAttribute("appointments", appointments.patientAppointments(user.actor(), id))
+        model.addAttribute("page", if (user.role == Role.ADMIN) "patients" else "doctor")
         return "patient-card"
     }
 }

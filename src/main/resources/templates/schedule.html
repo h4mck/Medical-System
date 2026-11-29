@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Запись на приём')}"></head>
+<body><div class="app-shell">
+<aside th:replace="~{fragments :: sidebar}"></aside><main class="workspace"><header th:replace="~{fragments :: topbar('Запись на приём')}"></header>
+<div class="content">
+    <div class="page-heading"><div><span class="eyebrow">Расписание клиники</span><h1>Запись на приём</h1><p>Выберите врача и удобное свободное время.</p></div><span class="count-label">Свободных интервалов: <strong th:text="${availableCount}"></strong></span></div>
+    <div th:replace="~{fragments :: alerts}"></div>
+    <details sec:authorize="hasRole('ADMIN')" class="panel create-panel" th:object="${slotForm}" th:open="${#fields.hasErrors('*')}">
+        <summary>Добавить время приёма<span>Интервал — 30 минут</span></summary>
+        <form th:action="@{/schedule/slots}" method="post" class="panel-body">
+            <div class="notice error" th:if="${#fields.hasGlobalErrors()}" role="alert"><p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p></div>
+            <div class="form-grid three">
+                <div class="field"><label for="slot-doctor">Врач</label><select id="slot-doctor" th:field="*{doctorId}" required><option value="">Выберите врача</option><option th:each="d : ${doctors}" th:value="${d.id}" th:text="${d.fullName}"></option></select><small class="field-error" th:errors="*{doctorId}"></small></div>
+                <div class="field"><label for="slot-date">Дата</label><input id="slot-date" th:field="*{date}" type="date" th:min="${today}" required><small class="field-error" th:errors="*{date}"></small></div>
+                <div class="field"><label for="slot-time">Начало приёма</label><input id="slot-time" th:field="*{time}" type="time" step="1800" required><small class="field-error" th:errors="*{time}"></small></div>
+            </div><div class="form-actions"><p class="muted small">Начало интервала — в :00 или :30.</p><button class="button primary">Добавить интервал</button></div>
+        </form>
+    </details>
+    <section class="panel filter-panel"><form th:action="@{/schedule}" method="get" class="filter-form">
+        <div class="field"><label for="doctor-filter">Специалист</label><select id="doctor-filter" name="doctorId"><option value="">Все врачи</option><option th:each="d : ${doctors}" th:value="${d.id}" th:selected="${d.id == selectedDoctorId}" th:text="${d.specialty + ' · ' + d.fullName}"></option></select></div>
+        <div class="field"><label for="date-filter">Дата приёма</label><input id="date-filter" name="date" type="date" th:value="${selectedDate}" required></div>
+        <button class="button primary">Показать время</button>
+    </form></section>
+    <div class="section-heading"><h2 th:text="${#temporals.format(selectedDate,'dd.MM.yyyy')}"></h2><div class="day-navigation"><a class="button secondary small-button" th:href="@{/schedule(date=${selectedDate.minusDays(1)},doctorId=${selectedDoctorId})}">Накануне</a><a class="button secondary small-button" th:href="@{/schedule(date=${selectedDate.plusDays(1)},doctorId=${selectedDoctorId})}">Следующий день</a></div></div>
+    <div class="slot-grid" th:if="${!#lists.isEmpty(slots)}">
+        <article class="slot-card" th:each="slot : ${slots}" th:classappend="${!slot.available} ? 'unavailable'">
+            <div class="slot-top"><span class="slot-time" th:text="${slot.time}"></span><span class="small-label">30 минут</span></div>
+            <h3 th:text="${slot.doctorName}"></h3><p class="muted" th:text="${slot.specialty}"></p>
+            <form sec:authorize="hasRole('PATIENT')" th:if="${slot.available}" th:action="@{/appointments}" method="post"><input type="hidden" name="slotId" th:value="${slot.id}"><button class="button secondary full">Записаться</button></form>
+            <form sec:authorize="hasRole('ADMIN')" th:if="${slot.available}" th:action="@{/appointments}" method="post" class="stack compact">
+                <input type="hidden" name="slotId" th:value="${slot.id}"><label class="sr-only" th:for="'patient-' + ${slot.id}">Пациент</label><select th:id="'patient-' + ${slot.id}" name="patientId" required><option value="">Выберите пациента</option><option th:each="p : ${patients}" th:value="${p.id}" th:text="${p.fullName}"></option></select><button class="button secondary full">Записать пациента</button>
+            </form>
+            <div class="slot-unavailable" th:if="${!slot.available}">Недоступно для записи</div>
+        </article>
+    </div>
+    <section class="panel empty-state" th:if="${#lists.isEmpty(slots)}"><h3>На эту дату пока нет интервалов</h3><p>Выберите другой день или специалиста.</p></section>
+</div></main></div></body></html>

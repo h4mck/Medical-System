@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Пациенты')}"></head>
+<body><div class="app-shell">
+<aside th:replace="~{fragments :: sidebar}"></aside>
+<main class="workspace"><header th:replace="~{fragments :: topbar('Пациенты')}"></header>
+<div class="content">
+    <div class="page-heading"><div><span class="eyebrow">Регистратура</span><h1>Пациенты</h1><p>Карточки пациентов и контактная информация.</p></div><span class="count-label" th:text="${#lists.size(patients)} + ' в списке'"></span></div>
+    <div th:replace="~{fragments :: alerts}"></div>
+    <details class="panel create-panel" th:object="${patientForm}" th:open="${#fields.hasErrors('*')}">
+        <summary>Добавить пациента<span>Карточка и учётная запись</span></summary>
+        <form th:action="@{/patients}" method="post" class="panel-body">
+            <div class="notice error" th:if="${#fields.hasGlobalErrors()}" role="alert"><p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p></div>
+            <div class="form-grid three">
+                <div class="field wide"><label for="fullName">ФИО</label><input th:field="*{fullName}" required minlength="2" maxlength="160" placeholder="Фамилия Имя Отчество"><small class="field-error" th:errors="*{fullName}"></small></div>
+                <div class="field"><label for="birthDate">Дата рождения</label><input th:field="*{birthDate}" type="date" min="1900-01-01" th:max="${today}" required><small class="field-error" th:errors="*{birthDate}"></small></div>
+                <div class="field"><label for="phone">Телефон</label><input th:field="*{phone}" type="tel" maxlength="32" required placeholder="+7 (___) ___-__-__"><small class="field-error" th:errors="*{phone}"></small></div>
+                <div class="field"><label for="login">Логин пациента</label><input th:field="*{login}" autocomplete="off" minlength="3" maxlength="64" required placeholder="Латинские буквы и цифры"><small class="field-error" th:errors="*{login}"></small></div>
+                <div class="field"><label for="new-password">Пароль</label><input id="new-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="Не менее 8 символов"><small class="field-error" th:errors="*{password}"></small></div>
+            </div>
+            <div class="form-actions"><p class="muted small">Передайте пациенту логин и пароль для самостоятельной записи.</p><button class="button primary">Создать карточку</button></div>
+        </form>
+    </details>
+    <section class="panel">
+        <div class="panel-toolbar"><h2>Реестр пациентов</h2><form th:action="@{/patients}" method="get" class="search-form"><label for="q" class="sr-only">Поиск по ФИО</label><input id="q" name="q" th:value="${query}" placeholder="Поиск по ФИО" maxlength="160"><button class="button secondary">Найти</button><a th:if="${query != ''}" th:href="@{/patients}" class="text-link">Сбросить</a></form></div>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(patients)}"><table><thead><tr><th>Пациент</th><th>Номер карты</th><th>Дата рождения</th><th>Телефон</th><th><span class="sr-only">Действия</span></th></tr></thead>
+        <tbody><tr th:each="p : ${patients}"><td><div class="person"><span class="avatar soft" th:text="${#strings.substring(p.fullName,0,1)}"></span><strong th:text="${p.fullName}"></strong></div></td><td class="mono" th:text="${p.number}"></td><td th:text="${#temporals.format(p.birthDate,'dd.MM.yyyy')}"></td><td class="nowrap" th:text="${p.phone}"></td><td><a class="text-link nowrap" th:href="@{/patients/{id}(id=${p.id})}">Открыть карту</a></td></tr></tbody></table></div>
+        <div class="empty-state" th:if="${#lists.isEmpty(patients)}"><h3>Пациенты не найдены</h3><p>Измените поисковый запрос или добавьте новую карточку.</p></div>
+    </section>
+</div></main></div></body></html>

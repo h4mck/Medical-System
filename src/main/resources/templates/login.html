@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Вход')}"></head>
+<body class="login-page">
+<main class="login-shell">
+    <section class="login-brand">
+        <a class="brand brand-light" th:href="@{/login}"><span class="brand-mark">п</span><span>Практика<small>Медицинская система</small></span></a>
+        <div class="login-intro"><span class="eyebrow">Рабочее пространство клиники</span><h1>Медицинская<br>информационная<br>система</h1><p>Расписание, пациенты и результаты посещений в одной системе.</p></div>
+        <div class="login-foot"><span class="line"></span>Для сотрудников и пациентов</div>
+    </section>
+    <section class="login-content">
+        <div class="login-form-wrap">
+            <span class="eyebrow">Добро пожаловать</span><h2>Вход в систему</h2><p class="muted">Используйте учётную запись, выданную администратором клиники.</p>
+            <div class="notice error" th:if="${param.error}" role="alert">Неверный логин или пароль.</div>
+            <div class="notice success" th:if="${param.logout}" role="status">Вы вышли из системы.</div>
+            <form th:action="@{/login}" method="post" class="stack">
+                <div class="field"><label for="username">Логин</label><input id="username" name="username" autocomplete="username" maxlength="64" required autofocus placeholder="Ваш логин"></div>
+                <div class="field"><label for="password">Пароль</label><input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Введите пароль"></div>
+                <button class="button primary full" type="submit">Войти</button>
+            </form>
+            <p class="login-help">Если у вас ещё нет доступа, обратитесь в регистратуру.</p>
+        </div>
+        <p class="login-copyright">Практика · Медицинская информационная система</p>
+    </section>
+</main>
+</body></html>

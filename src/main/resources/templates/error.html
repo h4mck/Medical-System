@@ -1,0 +1,4 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Не удалось выполнить действие')}"></head>
+<body><div class="app-shell"><aside th:replace="~{fragments :: sidebar}"></aside><main class="workspace"><header th:replace="~{fragments :: topbar('Сообщение')}"></header><div class="content"><section class="panel error-page"><span class="error-code" th:text="${errorCode}">404</span><h1>Действие недоступно</h1><p th:text="${errorMessage}">Не удалось выполнить запрос.</p><a class="button primary" th:href="@{/}">В рабочее пространство</a></section></div></main></div></body></html>

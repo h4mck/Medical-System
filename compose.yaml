@@ -22,6 +22,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/mis
       SPRING_DATASOURCE_USERNAME: mis
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-mis_local_password}
+      APP_DEMO_ENABLED: "true"
+      APP_DEMO_PASSWORD: ${DEMO_PASSWORD:-ClinicDemo2026!}
       JAVA_TOOL_OPTIONS: -Duser.timezone=Europe/Moscow
     depends_on:
       db:

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title th:text="${title} + ' · Практика'">Практика</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<aside class="sidebar" th:fragment="sidebar">
+    <a class="brand" th:href="@{/}"><span class="brand-mark" aria-hidden="true">п</span><span>Практика<small>Медицинская система</small></span></a>
+    <div th:if="${viewer != null}" class="sidebar-content">
+        <p class="nav-caption">Рабочее пространство</p>
+        <nav aria-label="Главная навигация">
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/patients}" th:classappend="${page == 'patients'} ? 'active'"><span class="nav-symbol" aria-hidden="true">01</span>Пациенты</a>
+            <a sec:authorize="hasAnyRole('DOCTOR','PATIENT')" th:href="@{/}" th:classappend="${page == 'home'} ? 'active'"><span class="nav-symbol" aria-hidden="true">01</span>Кабинет</a>
+        </nav>
+        <div class="sidebar-note"><span class="small-label">Время клиники</span><strong>Москва, UTC+3</strong><p>Все записи отображаются по московскому времени.</p></div>
+    </div>
+    <div th:if="${viewer != null}" class="profile">
+        <span class="avatar" th:text="${viewer.initials}">А</span>
+        <div class="profile-info"><strong th:text="${viewer.name}">Пользователь</strong><small th:text="${viewer.roleTitle}">Роль</small></div>
+        <form th:action="@{/logout}" method="post"><button class="logout" type="submit">Выйти</button></form>
+    </div>
+</aside>
+<header class="topbar" th:fragment="topbar(section)">
+    <div class="breadcrumb"><span>Клиника</span><span aria-hidden="true">/</span><strong th:text="${section}">Раздел</strong></div>
+    <time th:text="${#temporals.format(today, 'dd.MM.yyyy')}">25.10.2026</time>
+</header>
+<div th:fragment="alerts" class="alerts" aria-live="polite">
+    <div class="notice success" th:if="${success}" th:text="${success}"></div>
+</div>
+<span th:fragment="status(status)" class="status" th:classappend="${status.name()}" th:text="${status.title}">Статус</span>
+</body></html>

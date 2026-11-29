@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Карточка пациента')}"></head>
+<body><div class="app-shell"><aside th:replace="~{fragments :: sidebar}"></aside><main class="workspace"><header th:replace="~{fragments :: topbar('Карточка пациента')}"></header><div class="content">
+    <a class="back-link" sec:authorize="hasRole('ADMIN')" th:href="@{/patients}">К списку пациентов</a>
+    <div class="page-heading"><div><span class="eyebrow" th:text="${patient.number}"></span><h1 class="patient-name" th:text="${patient.fullName}"></h1><p>Карточка пациента</p></div></div>
+    <div th:replace="~{fragments :: alerts}"></div>
+    <section class="panel patient-details"><div><span class="small-label">Дата рождения</span><strong th:text="${#temporals.format(patient.birthDate,'dd.MM.yyyy')}"></strong></div><div><span class="small-label">Телефон</span><strong th:text="${patient.phone}"></strong></div><div><span class="small-label">Номер карты</span><strong class="mono" th:text="${patient.number}"></strong></div></section>
+    <details sec:authorize="hasRole('ADMIN')" class="panel create-panel" th:object="${editForm}" th:open="${#fields.hasErrors('*')}"><summary>Изменить данные<span>Личные и контактные сведения</span></summary><form th:action="@{/patients/{id}(id=${patient.id})}" method="post" class="panel-body">
+        <div class="notice error" th:if="${#fields.hasGlobalErrors()}" role="alert"><p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p></div>
+        <div class="form-grid three"><div class="field"><label for="fullName">ФИО</label><input th:field="*{fullName}" required maxlength="160"><small class="field-error" th:errors="*{fullName}"></small></div><div class="field"><label for="birthDate">Дата рождения</label><input th:field="*{birthDate}" type="date" min="1900-01-01" th:max="${today}" required><small class="field-error" th:errors="*{birthDate}"></small></div><div class="field"><label for="phone">Телефон</label><input th:field="*{phone}" type="tel" maxlength="32" required><small class="field-error" th:errors="*{phone}"></small></div></div><div class="form-actions"><span></span><button class="button primary">Сохранить изменения</button></div>
+    </form></details>
+</div></main></div></body></html>

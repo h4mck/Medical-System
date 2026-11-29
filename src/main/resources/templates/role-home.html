@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Кабинет')}"></head>
+<body><div class="app-shell">
+<aside th:replace="~{fragments :: sidebar}"></aside>
+<main class="workspace"><header th:replace="~{fragments :: topbar('Кабинет')}"></header>
+<div class="content narrow">
+    <div class="page-heading"><div><span class="eyebrow" th:text="${viewer.roleTitle}"></span><h1 th:text="${viewer.role == 'DOCTOR' ? 'Кабинет врача' : 'Личный кабинет'}"></h1><p th:text="${viewer.name}"></p></div></div>
+    <section class="panel panel-body">
+        <h2>Учётная запись</h2>
+        <p class="muted">Ваши данные для работы в медицинской системе.</p>
+        <div class="patient-details"><div><span class="small-label">Пользователь</span><strong th:text="${viewer.name}"></strong></div><div><span class="small-label">Логин</span><strong sec:authentication="name"></strong></div><div><span class="small-label">Роль</span><strong th:text="${viewer.roleTitle}"></strong></div></div>
+    </section>
+</div></main></div></body></html>

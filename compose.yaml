@@ -35,6 +35,36 @@ services:
       start_period: 40s
       retries: 20
     restart: unless-stopped
+  test-db:
+    image: postgres:17-alpine
+    profiles: ["test"]
+    environment:
+      POSTGRES_DB: mis_test
+      POSTGRES_USER: mis_test
+      POSTGRES_PASSWORD: test_password
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mis_test -d mis_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  tests:
+    image: gradle:8.14.3-jdk21
+    profiles: ["test"]
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - gradle-cache:/home/gradle/.gradle
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://test-db:5432/mis_test
+      SPRING_DATASOURCE_USERNAME: mis_test
+      SPRING_DATASOURCE_PASSWORD: test_password
+      APP_DEMO_ENABLED: "false"
+    depends_on:
+      test-db:
+        condition: service_healthy
+    command: ["gradle", "cleanTest", "test", "--no-daemon"]
   tools:
     image: gradle:8.14.3-jdk21
     profiles: ["tools"]
